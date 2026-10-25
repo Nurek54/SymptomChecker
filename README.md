@@ -42,7 +42,7 @@
 
 Predictions come from a **calibrated ensemble** of XGBoost (Bayesian-tuned on GPU) and a River one-vs-rest logistic model (trained in mini-batches, then keeps learning online), averaged with a weight fitted on held-out data. The ensemble is statistically significantly more accurate than either model alone.
 
-<p align="center"><b>Keywords</b></p>
+<p align="center"><b>Keywords</b></p> 
 
 <table align="center">
   <tr>
