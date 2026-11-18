@@ -267,6 +267,14 @@ export default function HistoryPage() {
                             <input
                                 value={q}
                                 onChange={(e) => setQ(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Escape" && q) {
+                                        e.preventDefault();
+                                        setQ("");
+                                    }
+                                }}
+                                type="search"
+                                aria-label="Szukaj w historii"
                                 placeholder="Szukaj w tytułach, dacie…"
                                 className="h-8 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted"
                             />
