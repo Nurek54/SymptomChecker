@@ -40,6 +40,9 @@ const AURORA_HALO = "linear-gradient(120deg, rgba(52,211,153,.55), rgba(56,189,2
 
 type QuickIntent = { label: string; text: string; icon: ElementType; tint: string };
 
+/** Same limit as the backend ChatRequest.user_input */
+const MAX_INPUT_CHARS = 4000;
+
 export default function ChatUI() {
     const [sessionId, setSessionId] = useState<string>(() => {
         if (typeof window === "undefined") return "web";
@@ -638,9 +641,20 @@ export default function ChatUI() {
                                             autosize();
                                         }}
                                         onKeyDown={onKey}
+                                        maxLength={MAX_INPUT_CHARS}
+                                        aria-label="Wiadomość"
                                         rows={2}
                                         className="peer min-h-[44px] max-h-40 w-full resize-none rounded-xl border border-base bg-input px-3 py-2 text-sm outline-none transition-all focus:bg-card focus:ring-2 focus:ring-neutral-400 hover:border-neutral-300"
                                     />
+                                    {input.length > MAX_INPUT_CHARS - 500 && (
+                                        // Same limit as the backend (user_input max_length), shown only near the end
+                                        <span
+                                            aria-live="polite"
+                                            className={`pointer-events-none absolute bottom-1.5 right-2.5 text-[11px] tabular-nums ${input.length >= MAX_INPUT_CHARS ? "text-red-500" : "text-muted"}`}
+                                        >
+                                            {input.length}/{MAX_INPUT_CHARS}
+                                        </span>
+                                    )}
                                 </div>
 
                                 <button
