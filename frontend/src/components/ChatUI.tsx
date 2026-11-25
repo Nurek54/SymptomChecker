@@ -9,7 +9,8 @@ import {
     type ElementType,
 } from "react";
 import { ChatMessage, ChatApiResponse, TopDiagUI } from "@/lib/types";
-import { sendChat, errorMessage } from "@/lib/api";
+import { sendChat, errorMessage, listSymptomsDict } from "@/lib/api";
+import { buildChatExport, downloadText, exportFileName } from "@/lib/exportChat";
 import MessageBubble from "./MessageBubble";
 import Header from "./Header";
 import { SymptomsCard, TopDiagCard } from "./SidePanel";
@@ -408,6 +409,27 @@ export default function ChatUI() {
         requestAnimationFrame(() => scrollToEnd());
     };
 
+    const hasUserMessages = messages.some((m) => m.role === "user");
+
+    const exportChat = async () => {
+        let symptomLabels: Map<string, string> | undefined;
+        try {
+            const dict = await listSymptomsDict();
+            symptomLabels = new Map(dict.filter((d) => d.pl).map((d) => [d.en.toLowerCase(), d.pl as string]));
+        } catch {
+            // Without the dictionary the file still lists symptoms, just under their model names
+        }
+        const now = new Date();
+        const text = buildChatExport({
+            messages,
+            symptoms: summary?.symptoms ?? [],
+            top: summary?.topDiag ?? null,
+            symptomLabels,
+            now,
+        });
+        downloadText(exportFileName(now), text);
+    };
+
     const onKey = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
         if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault();
@@ -462,7 +484,7 @@ export default function ChatUI() {
 
     return (
         <div className="flex h-full w-full flex-col overflow-hidden bg-surface text-basecolor">
-            <Header onNewChat={newChat} />
+            <Header onNewChat={newChat} onExport={exportChat} canExport={hasUserMessages} />
 
             <div className="flex min-h-0 flex-1">
                 <section className="relative min-h-0 min-w-0 flex-1 border-base md:border-r">

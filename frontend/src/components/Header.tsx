@@ -14,6 +14,7 @@ import {
     Plus,
     Clock,
     ShieldAlert,
+    Download,
 } from "lucide-react";
 import UserMenu from "@/components/UserMenu";
 import Logo from "@/components/Logo";
@@ -125,7 +126,14 @@ function LiveClock() {
     );
 }
 
-export default function Header({ onNewChat }: { onNewChat: () => void }) {
+type HeaderProps = {
+    onNewChat: () => void;
+    /** Saves the current conversation as a text file; the button is hidden without it */
+    onExport?: () => void;
+    canExport?: boolean;
+};
+
+export default function Header({ onNewChat, onExport, canExport = false }: HeaderProps) {
     const [online, setOnline] = useState<boolean | null>(null);
     const [theme, setTheme] = useState<"light" | "dark">("light");
 
@@ -381,6 +389,18 @@ export default function Header({ onNewChat }: { onNewChat: () => void }) {
                             <span className="sr-only">Ciemny</span>
                         </button>
                     </div>
+
+                    {onExport && (
+                        <button
+                            onClick={onExport}
+                            disabled={!canExport}
+                            className="inline-flex rounded-full border border-base bg-input p-2 shadow-sm transition hover:-translate-y-0.5 active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-300 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
+                            title={canExport ? "Pobierz rozmowę (.txt)" : "Brak rozmowy do pobrania"}
+                            aria-label="Pobierz rozmowę jako plik tekstowy"
+                        >
+                            <Download className="h-4 w-4" />
+                        </button>
+                    )}
 
                     <button
                         onClick={onNewChat}
