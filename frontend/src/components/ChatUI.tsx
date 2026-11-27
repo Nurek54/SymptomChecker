@@ -15,6 +15,8 @@ import MessageBubble from "./MessageBubble";
 import Header from "./Header";
 import { SymptomsCard, TopDiagCard } from "./SidePanel";
 import ModelSplitOverlay from "./ModelSplitOverlay";
+import ConfirmNewChatDialog from "./ConfirmNewChatDialog";
+import { useAuth } from "./AuthProvider";
 import {
     ArrowDown,
     ArrowUpRight,
@@ -411,6 +413,16 @@ export default function ChatUI() {
 
     const hasUserMessages = messages.some((m) => m.role === "user");
 
+    // Ask before throwing away a conversation the user has already started
+    const { user } = useAuth();
+    const [confirmNewOpen, setConfirmNewOpen] = useState(false);
+    const requestNewChat = () => (hasUserMessages ? setConfirmNewOpen(true) : newChat());
+    const cancelNewChat = useCallback(() => setConfirmNewOpen(false), []);
+    const confirmNewChat = () => {
+        setConfirmNewOpen(false);
+        newChat();
+    };
+
     const exportChat = async () => {
         let symptomLabels: Map<string, string> | undefined;
         try {
@@ -484,7 +496,7 @@ export default function ChatUI() {
 
     return (
         <div className="flex h-full w-full flex-col overflow-hidden bg-surface text-basecolor">
-            <Header onNewChat={newChat} onExport={exportChat} canExport={hasUserMessages} />
+            <Header onNewChat={requestNewChat} onExport={exportChat} canExport={hasUserMessages} />
 
             <div className="flex min-h-0 flex-1">
                 <section className="relative min-h-0 min-w-0 flex-1 border-base md:border-r">
@@ -738,6 +750,13 @@ export default function ChatUI() {
             </div>
 
             {/* Phone: sheet with the symptoms panel and Top-3 */}
+            <ConfirmNewChatDialog
+                open={confirmNewOpen}
+                savedInHistory={!!user}
+                onConfirm={confirmNewChat}
+                onCancel={cancelNewChat}
+            />
+
             {showPanel && (
                 <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Objawy i Top-3" id="mobile-panel">
                     <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" onClick={() => setShowPanel(false)} aria-hidden />
